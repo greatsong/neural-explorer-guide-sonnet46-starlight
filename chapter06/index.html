@@ -1,0 +1,501 @@
+<!DOCTYPE html><html lang="ko" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar class="astro-bguv2lll"> <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>3차시 — 직접 만들고 큰 모델 체험 | Artificial Neural Net Explorer 수업 가이드</title><link rel="canonical" href="https://greatsong.github.io/neural-explorer-guide-sonnet46-starlight/chapter06/"/><link rel="sitemap" href="/neural-explorer-guide-sonnet46-starlight/sitemap-index.xml"/><script type="module" src="/neural-explorer-guide-sonnet46-starlight/mermaid-init.js"></script><script type="module" src="/neural-explorer-guide-sonnet46-starlight/toc-toggle.js"></script><link rel="shortcut icon" href="/neural-explorer-guide-sonnet46-starlight/favicon.svg" type="image/svg+xml"/><meta name="generator" content="Astro v5.18.1"/><meta name="generator" content="Starlight v0.34.8"/><meta property="og:title" content="3차시 — 직접 만들고 큰 모델 체험"/><meta property="og:type" content="article"/><meta property="og:url" content="https://greatsong.github.io/neural-explorer-guide-sonnet46-starlight/chapter06/"/><meta property="og:locale" content="ko"/><meta property="og:description"/><meta property="og:site_name" content="Artificial Neural Net Explorer 수업 가이드"/><meta name="twitter:card" content="summary_large_image"/><script>
+	window.StarlightThemeProvider = (() => {
+		const storedTheme =
+			typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
+		const theme =
+			storedTheme ||
+			(window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+		document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+		return {
+			updatePickers(theme = storedTheme || 'auto') {
+				document.querySelectorAll('starlight-theme-select').forEach((picker) => {
+					const select = picker.querySelector('select');
+					if (select) select.value = theme;
+					/** @type {HTMLTemplateElement | null} */
+					const tmpl = document.querySelector(`#theme-icons`);
+					const newIcon = tmpl && tmpl.content.querySelector('.' + theme);
+					if (newIcon) {
+						const oldIcon = picker.querySelector('svg.label-icon');
+						if (oldIcon) {
+							oldIcon.replaceChildren(...newIcon.cloneNode(true).childNodes);
+						}
+					}
+				});
+			},
+		};
+	})();
+</script><template id="theme-icons"><svg aria-hidden="true" class="light astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M5 12a1 1 0 0 0-1-1H3a1 1 0 0 0 0 2h1a1 1 0 0 0 1-1Zm.64 5-.71.71a1 1 0 0 0 0 1.41 1 1 0 0 0 1.41 0l.71-.71A1 1 0 0 0 5.64 17ZM12 5a1 1 0 0 0 1-1V3a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Zm5.66 2.34a1 1 0 0 0 .7-.29l.71-.71a1 1 0 1 0-1.41-1.41l-.66.71a1 1 0 0 0 0 1.41 1 1 0 0 0 .66.29Zm-12-.29a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.71-.71a1.004 1.004 0 1 0-1.43 1.41l.73.71ZM21 11h-1a1 1 0 0 0 0 2h1a1 1 0 0 0 0-2Zm-2.64 6A1 1 0 0 0 17 18.36l.71.71a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.76-.66ZM12 6.5a5.5 5.5 0 1 0 5.5 5.5A5.51 5.51 0 0 0 12 6.5Zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm0 3.5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1Z"/></svg><svg aria-hidden="true" class="dark astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21.64 13a1 1 0 0 0-1.05-.14 8.049 8.049 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.69 1 1 0 0 0-.36-1.05Zm-9.5 6.69A8.14 8.14 0 0 1 7.08 5.22v.27a10.15 10.15 0 0 0 10.14 10.14 9.784 9.784 0 0 0 2.1-.22 8.11 8.11 0 0 1-7.18 4.32v-.04Z"/></svg><svg aria-hidden="true" class="auto astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg></template><link rel="stylesheet" href="/neural-explorer-guide-sonnet46-starlight/_astro/print.DNXP8c50.css" media="print"><link rel="stylesheet" href="/neural-explorer-guide-sonnet46-starlight/_astro/index.Bn7aFSW8.css"><script type="module" src="/neural-explorer-guide-sonnet46-starlight/_astro/page.B1D-nYk3.js"></script></head> <body class="astro-bguv2lll"> <a href="#_top" class="astro-7q3lir66">콘텐츠로 이동</a>  <div class="page sl-flex astro-vrdttmbt"> <header class="header astro-vrdttmbt"><div class="header astro-kmkmnagf"> <div class="title-wrapper sl-flex astro-kmkmnagf"> <a href="/neural-explorer-guide-sonnet46-starlight/" class="site-title sl-flex astro-m46x6ez3">  <span class="astro-m46x6ez3" translate="no"> Artificial Neural Net Explorer 수업 가이드 </span> </a>  </div> <div class="sl-flex print:hidden astro-kmkmnagf"> <site-search class="astro-kmkmnagf astro-v37mnknz" data-translations="{&#34;placeholder&#34;:&#34;검색&#34;}"> <button data-open-modal disabled aria-label="검색" aria-keyshortcuts="Control+K" class="astro-v37mnknz"> <svg aria-hidden="true" class="astro-v37mnknz astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21.71 20.29 18 16.61A9 9 0 1 0 16.61 18l3.68 3.68a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.39ZM11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg> <span class="sl-hidden md:sl-block astro-v37mnknz" aria-hidden="true">검색</span> <kbd class="sl-hidden md:sl-flex astro-v37mnknz" style="display: none;"> <kbd class="astro-v37mnknz">Ctrl</kbd><kbd class="astro-v37mnknz">K</kbd> </kbd> </button> <dialog style="padding:0" aria-label="검색" class="astro-v37mnknz"> <div class="dialog-frame sl-flex astro-v37mnknz">  <button data-close-modal class="sl-flex md:sl-hidden astro-v37mnknz"> 취소 </button> <div class="search-container astro-v37mnknz"> <div id="starlight__search" class="astro-v37mnknz"></div> </div> </div> </dialog> </site-search>  <script>
+	(() => {
+		const openBtn = document.querySelector('button[data-open-modal]');
+		const shortcut = openBtn?.querySelector('kbd');
+		if (!openBtn || !(shortcut instanceof HTMLElement)) return;
+		const platformKey = shortcut.querySelector('kbd');
+		if (platformKey && /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform)) {
+			platformKey.textContent = '⌘';
+			openBtn.setAttribute('aria-keyshortcuts', 'Meta+K');
+		}
+		shortcut.style.display = '';
+	})();
+</script> <script type="module" src="/neural-explorer-guide-sonnet46-starlight/_astro/Search.astro_astro_type_script_index_0_lang.B7YjATEo.js"></script>   </div> <div class="sl-hidden md:sl-flex print:hidden right-group astro-kmkmnagf"> <div class="sl-flex social-icons astro-kmkmnagf">  </div> <starlight-theme-select>  <label style="--sl-select-width: 6.25em" class="astro-4yphtoen"> <span class="sr-only astro-4yphtoen">테마 선택</span> <svg aria-hidden="true" class="icon label-icon astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg> <select value="auto" autocomplete="off" class="astro-4yphtoen"> <option value="dark" class="astro-4yphtoen">어두운 테마</option><option value="light" class="astro-4yphtoen">밝은 테마</option><option value="auto" selected class="astro-4yphtoen">자동</option> </select> <svg aria-hidden="true" class="icon caret astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg> </label>  </starlight-theme-select>  <script>
+	StarlightThemeProvider.updatePickers();
+</script> <script type="module">const r="starlight-theme",o=e=>e==="auto"||e==="dark"||e==="light"?e:"auto",c=()=>o(typeof localStorage<"u"&&localStorage.getItem(r));function n(e){typeof localStorage<"u"&&localStorage.setItem(r,e==="light"||e==="dark"?e:"")}const l=()=>matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";function t(e){StarlightThemeProvider.updatePickers(e),document.documentElement.dataset.theme=e==="auto"?l():e,n(e)}matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{c()==="auto"&&t("auto")});class s extends HTMLElement{constructor(){super(),t(c()),this.querySelector("select")?.addEventListener("change",a=>{a.currentTarget instanceof HTMLSelectElement&&t(o(a.currentTarget.value))})}}customElements.define("starlight-theme-select",s);</script> <script type="module">class s extends HTMLElement{constructor(){super();const e=this.querySelector("select");e&&(e.addEventListener("change",t=>{t.currentTarget instanceof HTMLSelectElement&&(window.location.pathname=t.currentTarget.value)}),window.addEventListener("pageshow",t=>{if(!t.persisted)return;const n=e.querySelector("option[selected]")?.index;n!==e.selectedIndex&&(e.selectedIndex=n??0)}))}}customElements.define("starlight-lang-select",s);</script> </div> </div> </header> <nav class="sidebar print:hidden astro-vrdttmbt" aria-label="메인"> <starlight-menu-button class="print:hidden astro-jif73yzw"> <button aria-expanded="false" aria-label="메뉴" aria-controls="starlight__sidebar" class="sl-flex md:sl-hidden astro-jif73yzw"> <svg aria-hidden="true" class="open-menu astro-jif73yzw astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M3 8h18a1 1 0 1 0 0-2H3a1 1 0 0 0 0 2Zm18 8H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Zm0-5H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Z"/></svg> <svg aria-hidden="true" class="close-menu astro-jif73yzw astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="m13.41 12 6.3-6.29a1.004 1.004 0 1 0-1.42-1.42L12 10.59l-6.29-6.3a1.004 1.004 0 0 0-1.42 1.42l6.3 6.29-6.3 6.29a1 1 0 0 0 0 1.42.998.998 0 0 0 1.42 0l6.29-6.3 6.29 6.3a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.42L13.41 12Z"/></svg> </button> </starlight-menu-button> <script type="module">class s extends HTMLElement{constructor(){super(),this.btn=this.querySelector("button"),this.btn.addEventListener("click",()=>this.toggleExpanded());const t=this.closest("nav");t&&t.addEventListener("keyup",e=>this.closeOnEscape(e))}setExpanded(t){this.setAttribute("aria-expanded",String(t)),document.body.toggleAttribute("data-mobile-menu-expanded",t)}toggleExpanded(){this.setExpanded(this.getAttribute("aria-expanded")!=="true")}closeOnEscape(t){t.code==="Escape"&&(this.setExpanded(!1),this.btn.focus())}}customElements.define("starlight-menu-button",s);</script>   <div id="starlight__sidebar" class="sidebar-pane astro-vrdttmbt"> <div class="sidebar-content sl-flex astro-vrdttmbt"> <sl-sidebar-state-persist data-hash="164g1aa" class="astro-kku4brbg"> <script aria-hidden="true">
+		(() => {
+			try {
+				if (!matchMedia('(min-width: 50em)').matches) return;
+				/** @type {HTMLElement | null} */
+				const target = document.querySelector('sl-sidebar-state-persist');
+				const state = JSON.parse(sessionStorage.getItem('sl-sidebar-state') || '0');
+				if (!target || !state || target.dataset.hash !== state.hash) return;
+				window._starlightScrollRestore = state.scroll;
+				customElements.define(
+					'sl-sidebar-restore',
+					class SidebarRestore extends HTMLElement {
+						connectedCallback() {
+							try {
+								const idx = parseInt(this.dataset.index || '');
+								const details = this.closest('details');
+								if (details && typeof state.open[idx] === 'boolean') details.open = state.open[idx];
+							} catch {}
+						}
+					}
+				);
+			} catch {}
+		})();
+	</script>  <ul class="top-level astro-3ii7xxms"> <li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <sl-sidebar-restore data-index="0"></sl-sidebar-restore> <summary class="astro-3ii7xxms"> <div class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">Part 1. 수업 준비</span>  </div> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/neural-explorer-guide-sonnet46-starlight/chapter01/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">강의 개요와 학습 성과 목표</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/neural-explorer-guide-sonnet46-starlight/chapter02/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">사전 준비물 · 환경 안내</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/neural-explorer-guide-sonnet46-starlight/chapter03/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">4차시 일람표</span>  </a> </li> </ul>  </details> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <sl-sidebar-restore data-index="1"></sl-sidebar-restore> <summary class="astro-3ii7xxms"> <div class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">Part 2. 차시별 상세 진행</span>  </div> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/neural-explorer-guide-sonnet46-starlight/chapter04/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">1차시 — 단일 뉴런 + 학습 원리</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/neural-explorer-guide-sonnet46-starlight/chapter05/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">2차시 — 분류, 데이터, 평가</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/neural-explorer-guide-sonnet46-starlight/chapter06/" aria-current="page" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">3차시 — 직접 만들고 큰 모델 체험</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/neural-explorer-guide-sonnet46-starlight/chapter07/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">4차시 — 생성 모델, 마무리</span>  </a> </li> </ul>  </details> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <sl-sidebar-restore data-index="2"></sl-sidebar-restore> <summary class="astro-3ii7xxms"> <div class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">Part 3. 부록</span>  </div> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/neural-explorer-guide-sonnet46-starlight/chapter08/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">통합 평가 루브릭</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/neural-explorer-guide-sonnet46-starlight/chapter09/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">운영 팁 모음</span>  </a> </li> </ul>  </details> </li> </ul>   <script aria-hidden="true">
+		(() => {
+			const scroller = document.getElementById('starlight__sidebar');
+			if (!window._starlightScrollRestore || !scroller) return;
+			scroller.scrollTop = window._starlightScrollRestore;
+			delete window._starlightScrollRestore;
+		})();
+	</script> </sl-sidebar-state-persist>  <div class="md:sl-hidden"> <div class="mobile-preferences sl-flex astro-wu23bvmt"> <div class="social-icons astro-wu23bvmt">  </div> <starlight-theme-select>  <label style="--sl-select-width: 6.25em" class="astro-4yphtoen"> <span class="sr-only astro-4yphtoen">테마 선택</span> <svg aria-hidden="true" class="icon label-icon astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg> <select value="auto" autocomplete="off" class="astro-4yphtoen"> <option value="dark" class="astro-4yphtoen">어두운 테마</option><option value="light" class="astro-4yphtoen">밝은 테마</option><option value="auto" selected class="astro-4yphtoen">자동</option> </select> <svg aria-hidden="true" class="icon caret astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg> </label>  </starlight-theme-select>  <script>
+	StarlightThemeProvider.updatePickers();
+</script>   </div>  </div> </div> </div> </nav> <div class="main-frame astro-vrdttmbt">  <script type="module">const a=document.getElementById("starlight__sidebar"),n=a?.querySelector("sl-sidebar-state-persist"),o="sl-sidebar-state",i=()=>{let t=[];const e=n?.dataset.hash||"";try{const s=sessionStorage.getItem(o),r=JSON.parse(s||"{}");Array.isArray(r.open)&&r.hash===e&&(t=r.open)}catch{}return{hash:e,open:t,scroll:a?.scrollTop||0}},c=t=>{try{sessionStorage.setItem(o,JSON.stringify(t))}catch{}},d=()=>c(i()),l=(t,e)=>{const s=i();s.open[e]=t,c(s)};n?.addEventListener("click",t=>{if(!(t.target instanceof Element))return;const e=t.target.closest("summary")?.closest("details");if(!e)return;const s=e.querySelector("sl-sidebar-restore"),r=parseInt(s?.dataset.index||"");isNaN(r)||l(!e.open,r)});addEventListener("visibilitychange",()=>{document.visibilityState==="hidden"&&d()});addEventListener("pageHide",d);</script> <div class="lg:sl-flex astro-67yu43on"> <aside class="right-sidebar-container print:hidden astro-67yu43on"> <div class="right-sidebar astro-67yu43on"> <script type="module" src="/neural-explorer-guide-sonnet46-starlight/_astro/MobileTableOfContents.astro_astro_type_script_index_0_lang.C181hMzK.js"></script><script type="module" src="/neural-explorer-guide-sonnet46-starlight/_astro/TableOfContents.astro_astro_type_script_index_0_lang.CKWWgpjV.js"></script><div class="lg:sl-hidden astro-pb3aqygn"><mobile-starlight-toc data-min-h="2" data-max-h="3" class="astro-doynk5tl"><nav aria-labelledby="starlight__on-this-page--mobile" class="astro-doynk5tl"><details id="starlight__mobile-toc" class="astro-doynk5tl"><summary id="starlight__on-this-page--mobile" class="sl-flex astro-doynk5tl"><div class="toggle sl-flex astro-doynk5tl">목차<svg aria-hidden="true" class="caret astro-doynk5tl astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></div><span class="display-current astro-doynk5tl"></span></summary><div class="dropdown astro-doynk5tl"><ul class="isMobile astro-g2bywc46" style="--depth: 0;"> <li class="astro-g2bywc46" style="--depth: 0;"> <a href="#_top" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">개요</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#들어가며--2차시를-돌아보며" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">들어가며 — 2차시를 돌아보며</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#-학습-목표" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">🎯 학습 목표</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#️-50분-타임라인" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">⏱️ 50분 타임라인</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#p10--도트-그림-학습-0322분" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">P10 — 도트 그림 학습 (03–22분)</span> </a> <ul class="isMobile astro-g2bywc46" style="--depth: 1;"> <li class="astro-g2bywc46" style="--depth: 1;"> <a href="#교사-도입-멘트-3분" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">교사 도입 멘트 (3분)</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#4탭-활동-흐름" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">4탭 활동 흐름</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#cc-by-40과-데이터-윤리--잠깐-멈추기" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">CC-BY 4.0과 데이터 윤리 — 잠깐 멈추기</span> </a>  </li> </ul>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#p11--신경망-설계-3단계-2237분" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">P11 — 신경망 설계 3단계 (22–37분)</span> </a> <ul class="isMobile astro-g2bywc46" style="--depth: 1;"> <li class="astro-g2bywc46" style="--depth: 1;"> <a href="#전환-멘트" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">전환 멘트</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#3단계-설계-활동" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">3단계 설계 활동</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#과적합-탐구-선택-여유-있을-때" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">과적합 탐구 (선택, 여유 있을 때)</span> </a>  </li> </ul>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#p12--mnist-도전-3747분" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">P12 — MNIST 도전 (37–47분)</span> </a> <ul class="isMobile astro-g2bywc46" style="--depth: 1;"> <li class="astro-g2bywc46" style="--depth: 1;"> <a href="#전환-멘트-1" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">전환 멘트</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#학습-설정" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">학습 설정</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#직접-숫자-그리기" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">직접 숫자 그리기</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#규모-비교--마무리-임팩트" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">규모 비교 — 마무리 임팩트</span> </a>  </li> </ul>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#-예상-qa" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">❓ 예상 Q&amp;A</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#-평가-체크리스트" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">✅ 평가 체크리스트</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#️-오개념-주의-포인트" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">⚠️ 오개념 주의 포인트</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#-확장-활동-빠른-학생용" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">🚀 확장 활동 (빠른 학생용)</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#-보충-활동-어려워하는-학생용" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">🤝 보충 활동 (어려워하는 학생용)</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#정리--3차시를-마치며" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">정리 — 3차시를 마치며</span> </a>  </li> </ul> </div></details></nav></mobile-starlight-toc></div><div class="right-sidebar-panel sl-hidden lg:sl-block astro-pb3aqygn"><div class="sl-container astro-pb3aqygn"><starlight-toc data-min-h="2" data-max-h="3"><nav aria-labelledby="starlight__on-this-page"><h2 id="starlight__on-this-page">목차</h2><ul class="astro-g2bywc46" style="--depth: 0;"> <li class="astro-g2bywc46" style="--depth: 0;"> <a href="#_top" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">개요</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#들어가며--2차시를-돌아보며" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">들어가며 — 2차시를 돌아보며</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#-학습-목표" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">🎯 학습 목표</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#️-50분-타임라인" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">⏱️ 50분 타임라인</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#p10--도트-그림-학습-0322분" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">P10 — 도트 그림 학습 (03–22분)</span> </a> <ul class="astro-g2bywc46" style="--depth: 1;"> <li class="astro-g2bywc46" style="--depth: 1;"> <a href="#교사-도입-멘트-3분" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">교사 도입 멘트 (3분)</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#4탭-활동-흐름" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">4탭 활동 흐름</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#cc-by-40과-데이터-윤리--잠깐-멈추기" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">CC-BY 4.0과 데이터 윤리 — 잠깐 멈추기</span> </a>  </li> </ul>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#p11--신경망-설계-3단계-2237분" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">P11 — 신경망 설계 3단계 (22–37분)</span> </a> <ul class="astro-g2bywc46" style="--depth: 1;"> <li class="astro-g2bywc46" style="--depth: 1;"> <a href="#전환-멘트" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">전환 멘트</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#3단계-설계-활동" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">3단계 설계 활동</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#과적합-탐구-선택-여유-있을-때" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">과적합 탐구 (선택, 여유 있을 때)</span> </a>  </li> </ul>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#p12--mnist-도전-3747분" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">P12 — MNIST 도전 (37–47분)</span> </a> <ul class="astro-g2bywc46" style="--depth: 1;"> <li class="astro-g2bywc46" style="--depth: 1;"> <a href="#전환-멘트-1" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">전환 멘트</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#학습-설정" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">학습 설정</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#직접-숫자-그리기" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">직접 숫자 그리기</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#규모-비교--마무리-임팩트" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">규모 비교 — 마무리 임팩트</span> </a>  </li> </ul>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#-예상-qa" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">❓ 예상 Q&amp;A</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#-평가-체크리스트" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">✅ 평가 체크리스트</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#️-오개념-주의-포인트" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">⚠️ 오개념 주의 포인트</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#-확장-활동-빠른-학생용" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">🚀 확장 활동 (빠른 학생용)</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#-보충-활동-어려워하는-학생용" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">🤝 보충 활동 (어려워하는 학생용)</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#정리--3차시를-마치며" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">정리 — 3차시를 마치며</span> </a>  </li> </ul> </nav></starlight-toc></div></div> </div> </aside> <div class="main-pane astro-67yu43on">  <main data-pagefind-body class="astro-bguv2lll" lang="ko" dir="ltr">    <div class="content-panel astro-7nkwcw3z"> <div class="sl-container astro-7nkwcw3z"> <h1 id="_top" class="astro-j6tvhyss">3차시 — 직접 만들고 큰 모델 체험</h1>  </div> </div>  <div class="content-panel astro-7nkwcw3z"> <div class="sl-container astro-7nkwcw3z"> <div class="sl-markdown-content"> <div class="sl-heading-wrapper level-h2"><h2 id="들어가며--2차시를-돌아보며">들어가며 — 2차시를 돌아보며</h2><a class="sl-anchor-link" href="#들어가며--2차시를-돌아보며"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “들어가며 — 2차시를 돌아보며”</span></a></div>
+<p>지난 2차시에서 학생들은 꽃 데이터셋(아이리스)을 가지고 소프트맥스 분류를 경험했습니다. 정확도 개념, 혼동 행렬, 학습·검증 분리까지 “머신러닝의 언어”를 익혔죠. 아마 수업 말미에 이런 질문이 나왔을 겁니다.</p>
+<blockquote>
+<p>“선생님, 데이터는 항상 누가 미리 만들어 주는 건가요?”</p>
+</blockquote>
+<p>3차시는 그 질문에 답하는 시간입니다. 학생들이 <strong>직접 그린 그림</strong>이 데이터가 되고, 그 데이터가 인터넷에 공개되어 다음 세대 학습자들에게 닿는 경험. 그리고 그 데이터를 가지고 “신경망을 얼마나 키워야 충분한가”를 손으로 탐구하는 시간입니다.</p>
+<p>3차시는 세 페이즈로 구성됩니다.</p>
+<ul>
+<li><strong>P10 도트 그림 학습</strong>: 8×8 캔버스에 직접 그린 도형으로 단일 뉴런 학습</li>
+<li><strong>P11 신경망 설계 3단계</strong>: 문제 복잡도를 높이며 은닉 뉴런 수의 역할 탐구</li>
+<li><strong>P12 MNIST 도전</strong>: 실제 손글씨 데이터셋으로 학습하고 자신의 손글씨 인식</li>
+</ul>
+<p>50분이 빡빡하게 채워지는 차시입니다. 교사가 먼저 페이즈별 흐름을 한 번 통과해두면 진행이 훨씬 매끄러워집니다.</p>
+<hr>
+<div class="sl-heading-wrapper level-h2"><h2 id="-학습-목표">🎯 학습 목표</h2><a class="sl-anchor-link" href="#-학습-목표"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “🎯 학습 목표”</span></a></div>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 8×8 도트 캔버스에 직접 그린 그림으로 단일 뉴런이 학습하는 과정을 관찰한다</li>
+<li class="task-list-item"><input type="checkbox" disabled> 자신이 만든 데이터를 오픈 데이터셋(CC-BY 4.0)에 기여하는 경험을 한다</li>
+<li class="task-list-item"><input type="checkbox" disabled> 분류 문제의 복잡도(2종 → 3종 → 10종)와 신경망 크기의 관계를 파라미터 수로 비교한다</li>
+<li class="task-list-item"><input type="checkbox" disabled> 실제 MNIST 데이터로 학습한 모델에 자신이 그린 숫자를 인식시켜본다</li>
+<li class="task-list-item"><input type="checkbox" disabled> 우리가 만든 모델과 GPT-4, 뇌 시냅스의 규모 차이를 숫자로 체감한다</li>
+</ul>
+<hr>
+<div class="sl-heading-wrapper level-h2"><h2 id="️-50분-타임라인">⏱️ 50분 타임라인</h2><a class="sl-anchor-link" href="#️-50분-타임라인"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “⏱️ 50분 타임라인”</span></a></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>시간</th><th>활동</th><th>비고</th></tr></thead><tbody><tr><td>00–03분</td><td>도입 — 2차시 연결, 오늘 과제 예고</td><td>교사 진행</td></tr><tr><td>03–22분</td><td>P10 도트 그림 학습 (4탭 순서대로)</td><td>짝 활동 + 개인 그리기</td></tr><tr><td>22–37분</td><td>P11 신경망 설계 3단계 A→B→C</td><td>짝 비교, 파라미터 수 계산</td></tr><tr><td>37–47분</td><td>P12 MNIST 도전 + 직접 숫자 인식</td><td>개인 활동</td></tr><tr><td>47–50분</td><td>정리 — 규모 비교 임팩트, 4차시 예고</td><td>교사 마무리</td></tr></tbody></table>
+<aside aria-label="시간 운영 팁" class="starlight-aside starlight-aside--tip"><p class="starlight-aside__title" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" class="starlight-aside__icon"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.43909 8.85483L1.44039 8.85354L4.96668 5.33815C5.30653 4.99386 5.7685 4.79662 6.2524 4.78972L6.26553 4.78963L12.9014 4.78962L13.8479 3.84308C16.9187 0.772319 20.0546 0.770617 21.4678 0.975145C21.8617 1.02914 22.2271 1.21053 22.5083 1.4917C22.7894 1.77284 22.9708 2.13821 23.0248 2.53199C23.2294 3.94517 23.2278 7.08119 20.1569 10.1521L19.2107 11.0983V17.7338L19.2106 17.7469C19.2037 18.2308 19.0067 18.6933 18.6624 19.0331L15.1456 22.5608C14.9095 22.7966 14.6137 22.964 14.29 23.0449C13.9663 23.1259 13.6267 23.1174 13.3074 23.0204C12.9881 22.9235 12.7011 22.7417 12.4771 22.4944C12.2533 22.2473 12.1006 21.9441 12.0355 21.6171L11.1783 17.3417L6.65869 12.822L4.34847 12.3589L2.38351 11.965C2.05664 11.8998 1.75272 11.747 1.50564 11.5232C1.25835 11.2992 1.07653 11.0122 0.979561 10.6929C0.882595 10.3736 0.874125 10.034 0.955057 9.7103C1.03599 9.38659 1.20328 9.09092 1.43909 8.85483ZM6.8186 10.8724L2.94619 10.096L6.32006 6.73268H10.9583L6.8186 10.8724ZM15.2219 5.21703C17.681 2.75787 20.0783 2.75376 21.1124 2.8876C21.2462 3.92172 21.2421 6.31895 18.783 8.77812L12.0728 15.4883L8.51172 11.9272L15.2219 5.21703ZM13.9042 21.0538L13.1279 17.1811L17.2676 13.0414V17.68L13.9042 21.0538Z"></path><path d="M9.31827 18.3446C9.45046 17.8529 9.17864 17.3369 8.68945 17.1724C8.56178 17.1294 8.43145 17.1145 8.30512 17.1243C8.10513 17.1398 7.91519 17.2172 7.76181 17.3434C7.62613 17.455 7.51905 17.6048 7.45893 17.7835C6.97634 19.2186 5.77062 19.9878 4.52406 20.4029C4.08525 20.549 3.6605 20.644 3.29471 20.7053C3.35607 20.3395 3.45098 19.9148 3.59711 19.476C4.01221 18.2294 4.78141 17.0237 6.21648 16.5411C6.39528 16.481 6.54504 16.3739 6.65665 16.2382C6.85126 16.0016 6.92988 15.678 6.84417 15.3647C6.83922 15.3466 6.83373 15.3286 6.82767 15.3106C6.74106 15.053 6.55701 14.8557 6.33037 14.7459C6.10949 14.6389 5.84816 14.615 5.59715 14.6994C5.47743 14.7397 5.36103 14.7831 5.24786 14.8294C3.22626 15.6569 2.2347 17.4173 1.75357 18.8621C1.49662 19.6337 1.36993 20.3554 1.30679 20.8818C1.27505 21.1464 1.25893 21.3654 1.25072 21.5213C1.24662 21.5993 1.24448 21.6618 1.24337 21.7066L1.243 21.7226L1.24235 21.7605L1.2422 21.7771L1.24217 21.7827L1.24217 21.7856C1.24217 22.3221 1.67703 22.7579 2.2137 22.7579L2.2155 22.7579L2.22337 22.7578L2.23956 22.7577C2.25293 22.7575 2.27096 22.7572 2.29338 22.7567C2.33821 22.7555 2.40073 22.7534 2.47876 22.7493C2.63466 22.7411 2.85361 22.725 3.11822 22.6932C3.64462 22.6301 4.36636 22.5034 5.13797 22.2464C6.58274 21.7653 8.3431 20.7738 9.17063 18.7522C9.21696 18.639 9.26037 18.5226 9.30064 18.4029C9.30716 18.3835 9.31304 18.364 9.31827 18.3446Z"></path></svg>시간 운영 팁</p><div class="starlight-aside__content"><p>P10 갤러리 공유 단계(④)에서 시간이 예상보다 늘어나는 경우가 많습니다. “공유는 선택”임을 미리 안내하고, 공유를 원하는 학생은 쉬는 시간에 해도 됨을 알려두면 P11로 전환이 자연스럽습니다.</p></div></aside>
+<hr>
+<div class="sl-heading-wrapper level-h2"><h2 id="p10--도트-그림-학습-0322분">P10 — 도트 그림 학습 (03–22분)</h2><a class="sl-anchor-link" href="#p10--도트-그림-학습-0322분"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “P10 — 도트 그림 학습 (03–22분)”</span></a></div>
+<div class="sl-heading-wrapper level-h3"><h3 id="교사-도입-멘트-3분">교사 도입 멘트 (3분)</h3><a class="sl-anchor-link" href="#교사-도입-멘트-3분"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “교사 도입 멘트 (3분)”</span></a></div>
+<p>수업 시작 전, 교사가 화면을 띄우며 이렇게 시작합니다.</p>
+<blockquote>
+<p>“지금까지 우리가 쓴 데이터는 누군가 미리 만들어 놓은 거였어요. 아이리스 데이터는 1930년대 식물학자가 자로 쟀고, MNIST는 1990년대 우편번호 연구팀이 모은 거예요. 오늘은 달라요. <strong>여러분이 그린 그림이 데이터가 됩니다.</strong> 그리고 그 데이터는 CC-BY 4.0 라이선스로 인터넷에 공개돼요. 내년, 내후년 후배들이 여러분 그림으로 신경망을 공부할 수 있어요. <strong>오늘 우리 학교가 MNIST의 미니 버전을 만드는 거예요.</strong>”</p>
+</blockquote>
+<p>이 한 문장이 3차시의 동기입니다. “어차피 다 불러주는 대로 하는 실습”이 아니라, 학생이 실제로 데이터 생산자가 되는 경험임을 강조해 주세요.</p>
+<div class="sl-heading-wrapper level-h3"><h3 id="4탭-활동-흐름">4탭 활동 흐름</h3><a class="sl-anchor-link" href="#4탭-활동-흐름"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “4탭 활동 흐름”</span></a></div>
+<p>P10은 탭 4개로 구성됩니다. 순서대로 진행합니다.</p>
+<div class="sl-heading-wrapper level-h4"><h4 id="-그림-모으기-탭">① 그림 모으기 탭</h4><a class="sl-anchor-link" href="#-그림-모으기-탭"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “① 그림 모으기 탭”</span></a></div>
+<blockquote>
+<p>“페이즈 10으로 이동하세요. 첫 번째 탭 ‘그림 모으기’. 카테고리 3쌍이 보이죠? <strong>네모/동그라미</strong> 추천해요. 고등학생이 가장 빠르게 구분합니다. ‘프리셋 24장 불러오기’ 버튼 눌러서 기본 데이터를 받으세요.”</p>
+</blockquote>
+<p>프리셋 24장이 로드되면 학생들에게 2-3장을 직접 추가하도록 안내합니다.</p>
+<blockquote>
+<p>“빈 캔버스 보이죠? 마우스 드래그해서 네모 한 장, 동그라미 한 장 그려보세요. 8×8 픽셀이라 뭉툭하게 나와요. 그래도 괜찮아요. 신경망은 픽셀만 봐요.”</p>
+</blockquote>
+<aside aria-label="학생 반응 예시" class="starlight-aside starlight-aside--note"><p class="starlight-aside__title" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" class="starlight-aside__icon"><path d="M12 11C11.7348 11 11.4804 11.1054 11.2929 11.2929C11.1054 11.4804 11 11.7348 11 12V16C11 16.2652 11.1054 16.5196 11.2929 16.7071C11.4804 16.8946 11.7348 17 12 17C12.2652 17 12.5196 16.8946 12.7071 16.7071C12.8946 16.5196 13 16.2652 13 16V12C13 11.7348 12.8946 11.4804 12.7071 11.2929C12.5196 11.1054 12.2652 11 12 11ZM12.38 7.08C12.1365 6.97998 11.8635 6.97998 11.62 7.08C11.4973 7.12759 11.3851 7.19896 11.29 7.29C11.2017 7.3872 11.1306 7.49882 11.08 7.62C11.024 7.73868 10.9966 7.86882 11 8C10.9992 8.13161 11.0245 8.26207 11.0742 8.38391C11.124 8.50574 11.1973 8.61656 11.29 8.71C11.3872 8.79833 11.4988 8.86936 11.62 8.92C11.7715 8.98224 11.936 9.00632 12.099 8.99011C12.2619 8.97391 12.4184 8.91792 12.5547 8.82707C12.691 8.73622 12.8029 8.61328 12.8805 8.46907C12.9582 8.32486 12.9992 8.16378 13 8C12.9963 7.73523 12.8927 7.48163 12.71 7.29C12.6149 7.19896 12.5028 7.12759 12.38 7.08ZM12 2C10.0222 2 8.08879 2.58649 6.4443 3.6853C4.79981 4.78412 3.51809 6.3459 2.76121 8.17317C2.00433 10.0004 1.8063 12.0111 2.19215 13.9509C2.578 15.8907 3.53041 17.6725 4.92894 19.0711C6.32746 20.4696 8.10929 21.422 10.0491 21.8079C11.9889 22.1937 13.9996 21.9957 15.8268 21.2388C17.6541 20.4819 19.2159 19.2002 20.3147 17.5557C21.4135 15.9112 22 13.9778 22 12C22 10.6868 21.7413 9.38642 21.2388 8.17317C20.7363 6.95991 19.9997 5.85752 19.0711 4.92893C18.1425 4.00035 17.0401 3.26375 15.8268 2.7612C14.6136 2.25866 13.3132 2 12 2ZM12 20C10.4178 20 8.87104 19.5308 7.55544 18.6518C6.23985 17.7727 5.21447 16.5233 4.60897 15.0615C4.00347 13.5997 3.84504 11.9911 4.15372 10.4393C4.4624 8.88743 5.22433 7.46197 6.34315 6.34315C7.46197 5.22433 8.88743 4.4624 10.4393 4.15372C11.9911 3.84504 13.5997 4.00346 15.0615 4.60896C16.5233 5.21447 17.7727 6.23984 18.6518 7.55544C19.5308 8.87103 20 10.4177 20 12C20 14.1217 19.1572 16.1566 17.6569 17.6569C16.1566 19.1571 14.1217 20 12 20Z"></path></svg>학생 반응 예시</p><div class="starlight-aside__content"><p>“선생님, 8×8이 너무 작아서 별 모양 그리기 힘들어요.”
+→ “맞아요. 오늘은 단순한 형태가 유리해요. 신경망에 무리한 요구를 하면 어떻게 되는지 P11에서 확인할 거예요.”</p></div></aside>
+<div class="sl-heading-wrapper level-h4"><h4 id="-학습-탭">② 학습 탭</h4><a class="sl-anchor-link" href="#-학습-탭"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “② 학습 탭”</span></a></div>
+<blockquote>
+<p>“‘② 학습’ 탭 클릭. ‘학습 시작’ 버튼 누르면 80 에폭 자동 학습이에요. 1-2초면 끝나요.”</p>
+</blockquote>
+<p>학습이 완료되면 손실 곡선이 표시됩니다.</p>
+<blockquote>
+<p>“손실 곡선 봐요. 처음에 높다가 어떻게 돼요?”</p>
+</blockquote>
+<p>(학생들) “내려가요.”</p>
+<blockquote>
+<p>“내려가면서 모델이 점점 구분을 잘 하게 되는 거예요. 2차시에 그라디언트 디센트 배웠죠? 그게 저 곡선이에요.”</p>
+</blockquote>
+<p>스크롤을 내려 <strong>학습된 가중치 시각화</strong>를 보여줍니다.</p>
+<blockquote>
+<p>“파란색 픽셀과 주황색 픽셀이 보여요. 파란 자리 = 첫 번째 라벨(네모)로 당기는 자리. 주황 자리 = 두 번째 라벨(동그라미)로 당기는 자리. 우리는 ‘여기 봐’라고 안 알려줬는데, 신경망이 스스로 찾아낸 거예요.”</p>
+</blockquote>
+<aside aria-label="와우 모먼트" class="starlight-aside starlight-aside--note"><p class="starlight-aside__title" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" class="starlight-aside__icon"><path d="M12 11C11.7348 11 11.4804 11.1054 11.2929 11.2929C11.1054 11.4804 11 11.7348 11 12V16C11 16.2652 11.1054 16.5196 11.2929 16.7071C11.4804 16.8946 11.7348 17 12 17C12.2652 17 12.5196 16.8946 12.7071 16.7071C12.8946 16.5196 13 16.2652 13 16V12C13 11.7348 12.8946 11.4804 12.7071 11.2929C12.5196 11.1054 12.2652 11 12 11ZM12.38 7.08C12.1365 6.97998 11.8635 6.97998 11.62 7.08C11.4973 7.12759 11.3851 7.19896 11.29 7.29C11.2017 7.3872 11.1306 7.49882 11.08 7.62C11.024 7.73868 10.9966 7.86882 11 8C10.9992 8.13161 11.0245 8.26207 11.0742 8.38391C11.124 8.50574 11.1973 8.61656 11.29 8.71C11.3872 8.79833 11.4988 8.86936 11.62 8.92C11.7715 8.98224 11.936 9.00632 12.099 8.99011C12.2619 8.97391 12.4184 8.91792 12.5547 8.82707C12.691 8.73622 12.8029 8.61328 12.8805 8.46907C12.9582 8.32486 12.9992 8.16378 13 8C12.9963 7.73523 12.8927 7.48163 12.71 7.29C12.6149 7.19896 12.5028 7.12759 12.38 7.08ZM12 2C10.0222 2 8.08879 2.58649 6.4443 3.6853C4.79981 4.78412 3.51809 6.3459 2.76121 8.17317C2.00433 10.0004 1.8063 12.0111 2.19215 13.9509C2.578 15.8907 3.53041 17.6725 4.92894 19.0711C6.32746 20.4696 8.10929 21.422 10.0491 21.8079C11.9889 22.1937 13.9996 21.9957 15.8268 21.2388C17.6541 20.4819 19.2159 19.2002 20.3147 17.5557C21.4135 15.9112 22 13.9778 22 12C22 10.6868 21.7413 9.38642 21.2388 8.17317C20.7363 6.95991 19.9997 5.85752 19.0711 4.92893C18.1425 4.00035 17.0401 3.26375 15.8268 2.7612C14.6136 2.25866 13.3132 2 12 2ZM12 20C10.4178 20 8.87104 19.5308 7.55544 18.6518C6.23985 17.7727 5.21447 16.5233 4.60897 15.0615C4.00347 13.5997 3.84504 11.9911 4.15372 10.4393C4.4624 8.88743 5.22433 7.46197 6.34315 6.34315C7.46197 5.22433 8.88743 4.4624 10.4393 4.15372C11.9911 3.84504 13.5997 4.00346 15.0615 4.60896C16.5233 5.21447 17.7727 6.23984 18.6518 7.55544C19.5308 8.87103 20 10.4177 20 12C20 14.1217 19.1572 16.1566 17.6569 17.6569C16.1566 19.1571 14.1217 20 12 20Z"></path></svg>와우 모먼트</p><div class="starlight-aside__content"><p>대부분의 학생은 이 시각화에서 처음으로 “신경망이 배운다는 게 무엇인지” 직관적으로 이해합니다. 네모/동그라미를 선택했다면 가중치 이미지에서 네모 테두리 자리(가장자리 픽셀)가 파랗고, 원형 픽셀 자리(중앙부)가 주황으로 나타나는 경우가 많습니다. 잠깐 멈추고 학생들이 스스로 말하게 해 보세요.</p><blockquote>
+<p>“어디가 파래요? 거기가 왜 파랄까요?”</p>
+</blockquote></div></aside>
+<div class="sl-heading-wrapper level-h4"><h4 id="-테스트-탭">③ 테스트 탭</h4><a class="sl-anchor-link" href="#-테스트-탭"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “③ 테스트 탭”</span></a></div>
+<blockquote>
+<p>“‘③ 테스트’ 탭. 새 그림 그려서 모델이 뭐라고 하는지 봐요.”</p>
+</blockquote>
+<p>여기서 핵심 질문을 던집니다.</p>
+<blockquote>
+<p>“<strong>카테고리에 없는 그림</strong>을 그리면 어떻게 될까요? 네모와 동그라미로 학습했는데, 삼각형을 그리면?”</p>
+</blockquote>
+<p>(학생들 시도 후) “확신도가 50% 근처예요. 모델이 ‘잘 모르겠다’고 표현하는 거예요. 우리가 3차시에 배운 소프트맥스가 여기서도 살아있는 거예요.”</p>
+<aside aria-label="흔한 실수" class="starlight-aside starlight-aside--caution"><p class="starlight-aside__title" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" class="starlight-aside__icon"><path d="M12 16C11.8022 16 11.6089 16.0587 11.4444 16.1686C11.28 16.2784 11.1518 16.4346 11.0761 16.6173C11.0004 16.8001 10.9806 17.0011 11.0192 17.1951C11.0578 17.3891 11.153 17.5673 11.2929 17.7071C11.4327 17.847 11.6109 17.9422 11.8049 17.9808C11.9989 18.0194 12.2 17.9996 12.3827 17.9239C12.5654 17.8482 12.7216 17.72 12.8315 17.5556C12.9413 17.3911 13 17.1978 13 17C13 16.7348 12.8946 16.4805 12.7071 16.2929C12.5196 16.1054 12.2652 16 12 16ZM22.67 17.47L14.62 3.47003C14.3598 3.00354 13.9798 2.61498 13.5192 2.3445C13.0586 2.07401 12.5341 1.9314 12 1.9314C11.4659 1.9314 10.9414 2.07401 10.4808 2.3445C10.0202 2.61498 9.64019 3.00354 9.38 3.47003L1.38 17.47C1.11079 17.924 0.966141 18.441 0.960643 18.9688C0.955144 19.4966 1.089 20.0166 1.34868 20.4761C1.60837 20.9356 1.9847 21.3185 2.43968 21.5861C2.89466 21.8536 3.41218 21.9964 3.94 22H20.06C20.5921 22.0053 21.1159 21.8689 21.5779 21.6049C22.0399 21.341 22.4234 20.9589 22.689 20.4978C22.9546 20.0368 23.0928 19.5134 23.0895 18.9814C23.0862 18.4493 22.9414 17.9277 22.67 17.47ZM20.94 19.47C20.8523 19.626 20.7245 19.7556 20.5697 19.8453C20.4149 19.935 20.2389 19.9815 20.06 19.98H3.94C3.76111 19.9815 3.5851 19.935 3.43032 19.8453C3.27553 19.7556 3.14765 19.626 3.06 19.47C2.97223 19.318 2.92602 19.1456 2.92602 18.97C2.92602 18.7945 2.97223 18.622 3.06 18.47L11.06 4.47003C11.1439 4.30623 11.2714 4.16876 11.4284 4.07277C11.5855 3.97678 11.766 3.92599 11.95 3.92599C12.134 3.92599 12.3145 3.97678 12.4716 4.07277C12.6286 4.16876 12.7561 4.30623 12.84 4.47003L20.89 18.47C20.9892 18.6199 21.0462 18.7937 21.055 18.9732C21.0638 19.1527 21.0241 19.3312 20.94 19.49V19.47ZM12 8.00003C11.7348 8.00003 11.4804 8.10538 11.2929 8.29292C11.1054 8.48046 11 8.73481 11 9.00003V13C11 13.2652 11.1054 13.5196 11.2929 13.7071C11.4804 13.8947 11.7348 14 12 14C12.2652 14 12.5196 13.8947 12.7071 13.7071C12.8946 13.5196 13 13.2652 13 13V9.00003C13 8.73481 12.8946 8.48046 12.7071 8.29292C12.5196 8.10538 12.2652 8.00003 12 8.00003Z"></path></svg>흔한 실수</p><div class="starlight-aside__content"><p>테스트 탭에서 “학습 데이터랑 똑같이 그리면 항상 맞혀야 하는 거 아닌가요?”라는 질문이 나옵니다. 학습 데이터의 그림과 비슷하게 그렸는데 틀리면 당황할 수 있습니다. 이때는 “학습 데이터가 얼마나 다양했느냐”의 문제임을 상기시켜 주세요. 프리셋 24장은 완벽하지 않습니다. 직접 그린 그림을 더 추가할수록 모델이 강건해지는 경험으로 이어집니다.</p></div></aside>
+<div class="sl-heading-wrapper level-h4"><h4 id="-갤러리-공유-탭-선택">④ 갤러리 공유 탭 (선택)</h4><a class="sl-anchor-link" href="#-갤러리-공유-탭-선택"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “④ 갤러리 공유 탭 (선택)”</span></a></div>
+<p>이 탭은 <strong>선택 사항</strong>이지만 수업에서 빠뜨리면 아쉬운 순간입니다.</p>
+<blockquote>
+<p>“‘④ 갤러리 공유’ 탭. 본인 그림을 공개 데이터셋에 기여하고 싶은 사람만 해요. 강제 아니에요.”</p>
+</blockquote>
+<p>공유 조건을 명확히 설명합니다.</p>
+<blockquote>
+<p>“CC-BY 4.0 라이선스예요. 누구나 자유롭게 쓸 수 있지만, 출처는 밝혀야 해요. 나이 14세 이상, 직접 그린 그림, 개인정보 없음 — 세 가지 동의 체크하고 제출하면 GitHub 리포지토리에 자동으로 커밋돼요.”</p>
+</blockquote>
+<aside aria-label="수업 장면" class="starlight-aside starlight-aside--note"><p class="starlight-aside__title" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" class="starlight-aside__icon"><path d="M12 11C11.7348 11 11.4804 11.1054 11.2929 11.2929C11.1054 11.4804 11 11.7348 11 12V16C11 16.2652 11.1054 16.5196 11.2929 16.7071C11.4804 16.8946 11.7348 17 12 17C12.2652 17 12.5196 16.8946 12.7071 16.7071C12.8946 16.5196 13 16.2652 13 16V12C13 11.7348 12.8946 11.4804 12.7071 11.2929C12.5196 11.1054 12.2652 11 12 11ZM12.38 7.08C12.1365 6.97998 11.8635 6.97998 11.62 7.08C11.4973 7.12759 11.3851 7.19896 11.29 7.29C11.2017 7.3872 11.1306 7.49882 11.08 7.62C11.024 7.73868 10.9966 7.86882 11 8C10.9992 8.13161 11.0245 8.26207 11.0742 8.38391C11.124 8.50574 11.1973 8.61656 11.29 8.71C11.3872 8.79833 11.4988 8.86936 11.62 8.92C11.7715 8.98224 11.936 9.00632 12.099 8.99011C12.2619 8.97391 12.4184 8.91792 12.5547 8.82707C12.691 8.73622 12.8029 8.61328 12.8805 8.46907C12.9582 8.32486 12.9992 8.16378 13 8C12.9963 7.73523 12.8927 7.48163 12.71 7.29C12.6149 7.19896 12.5028 7.12759 12.38 7.08ZM12 2C10.0222 2 8.08879 2.58649 6.4443 3.6853C4.79981 4.78412 3.51809 6.3459 2.76121 8.17317C2.00433 10.0004 1.8063 12.0111 2.19215 13.9509C2.578 15.8907 3.53041 17.6725 4.92894 19.0711C6.32746 20.4696 8.10929 21.422 10.0491 21.8079C11.9889 22.1937 13.9996 21.9957 15.8268 21.2388C17.6541 20.4819 19.2159 19.2002 20.3147 17.5557C21.4135 15.9112 22 13.9778 22 12C22 10.6868 21.7413 9.38642 21.2388 8.17317C20.7363 6.95991 19.9997 5.85752 19.0711 4.92893C18.1425 4.00035 17.0401 3.26375 15.8268 2.7612C14.6136 2.25866 13.3132 2 12 2ZM12 20C10.4178 20 8.87104 19.5308 7.55544 18.6518C6.23985 17.7727 5.21447 16.5233 4.60897 15.0615C4.00347 13.5997 3.84504 11.9911 4.15372 10.4393C4.4624 8.88743 5.22433 7.46197 6.34315 6.34315C7.46197 5.22433 8.88743 4.4624 10.4393 4.15372C11.9911 3.84504 13.5997 4.00346 15.0615 4.60896C16.5233 5.21447 17.7727 6.23984 18.6518 7.55544C19.5308 8.87103 20 10.4177 20 12C20 14.1217 19.1572 16.1566 17.6569 17.6569C16.1566 19.1571 14.1217 20 12 20Z"></path></svg>수업 장면</p><div class="starlight-aside__content"><p>(학생 5-6명이 제출 클릭, 화면에 ”🎉 12장 제출 완료!” 메시지)</p><p>영수: “오 이제 진짜 인터넷에 있는 거예요?”</p><p>선생님: “네, 진짜예요. github.com/greatsong/neural-explorer-gallery 가보면 여러분 그림이 있어요. 나중에 AI 데이터셋 검색 결과에 여러분 닉네임이 나올 수도 있어요.”</p></div></aside>
+<p><strong>삭제 토큰 안내를 잊지 마세요.</strong> 제출 후 발급되는 삭제 토큰은 나중에 기여를 취소할 때 필요합니다. 화면 캡처를 해두거나 메모해두도록 안내합니다.</p>
+<div class="sl-heading-wrapper level-h3"><h3 id="cc-by-40과-데이터-윤리--잠깐-멈추기">CC-BY 4.0과 데이터 윤리 — 잠깐 멈추기</h3><a class="sl-anchor-link" href="#cc-by-40과-데이터-윤리--잠깐-멈추기"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “CC-BY 4.0과 데이터 윤리 — 잠깐 멈추기”</span></a></div>
+<p>갤러리 공유 전후로 2분 정도 짧게 이야기합니다.</p>
+<blockquote>
+<p>“CC-BY 4.0이 뭔지 알아요? 크리에이티브 커먼즈 라이선스예요. ‘어디서 가져왔는지 밝히면 자유롭게 써도 된다’는 약속이에요. 유튜브 영상, 위키피디아 이미지, 공공 데이터셋에 많이 붙어있어요. 여러분이 방금 그 라이선스로 세상에 기여한 거예요.”</p>
+</blockquote>
+<p>데이터 윤리 포인트도 짚어줍니다.</p>
+<blockquote>
+<p>“반대로 생각해볼게요. 누군가가 내 얼굴 사진을 CC-BY라고 주장하며 AI 학습에 쓰면 어떤 기분일까요? 내가 동의했나요? 데이터 수집에는 항상 동의와 투명성이 필요해요. 오늘 여러분이 직접 경험한 그 동의 절차가 바로 그거예요.”</p>
+</blockquote>
+<hr>
+<div class="sl-heading-wrapper level-h2"><h2 id="p11--신경망-설계-3단계-2237분">P11 — 신경망 설계 3단계 (22–37분)</h2><a class="sl-anchor-link" href="#p11--신경망-설계-3단계-2237분"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “P11 — 신경망 설계 3단계 (22–37분)”</span></a></div>
+<div class="sl-heading-wrapper level-h3"><h3 id="전환-멘트">전환 멘트</h3><a class="sl-anchor-link" href="#전환-멘트"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “전환 멘트”</span></a></div>
+<blockquote>
+<p>“P10에서 단일 뉴런으로 두 가지 도형을 구분했어요. 이제 질문 하나. <strong>더 어려운 문제를 같은 크기 모델로 풀면 어떻게 될까요?</strong> 페이즈 11 가세요.”</p>
+</blockquote>
+<div class="sl-heading-wrapper level-h3"><h3 id="3단계-설계-활동">3단계 설계 활동</h3><a class="sl-anchor-link" href="#3단계-설계-활동"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “3단계 설계 활동”</span></a></div>
+<p>P11은 세 단계로 구성됩니다. 각 단계마다 은닉 뉴런 수를 직접 조절하고 학습한 뒤, 비교표가 자동으로 채워집니다.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>단계</th><th>분류 대상</th><th>권장 시작 뉴런 수</th><th>예상 난이도</th></tr></thead><tbody><tr><td>A</td><td>0과 1 (2종)</td><td>4개</td><td>쉬움</td></tr><tr><td>B</td><td>0, 1, 7 (3종)</td><td>4개 → 8개</td><td>중간</td></tr><tr><td>C</td><td>0-9 (10종)</td><td>4 → 8 → 16 → 32개</td><td>어려움</td></tr></tbody></table>
+<div class="sl-heading-wrapper level-h4"><h4 id="단계-a--2종-분류">단계 A — 2종 분류</h4><a class="sl-anchor-link" href="#단계-a--2종-분류"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “단계 A — 2종 분류”</span></a></div>
+<blockquote>
+<p>“단계 A. 0과 1 두 숫자만 구분. 은닉 뉴런 4개로 시작해보세요. ‘학습 시작’.”</p>
+</blockquote>
+<p>(잠시 후) “정확도 몇 퍼센트?”</p>
+<p>학생: “97%, 98%요!”</p>
+<blockquote>
+<p>“맞아요. 0과 1은 모양이 너무 달라서 작은 모델도 충분해요. 이제 단계 B로.”</p>
+</blockquote>
+<div class="sl-heading-wrapper level-h4"><h4 id="단계-b--3종-분류">단계 B — 3종 분류</h4><a class="sl-anchor-link" href="#단계-b--3종-분류"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “단계 B — 3종 분류”</span></a></div>
+<blockquote>
+<p>“단계 B. 0, 1, 7 세 숫자. 은닉 뉴런 4개 그대로 유지하고 학습해보세요.”</p>
+</blockquote>
+<p>(학습 후) “어때요?”</p>
+<p>학생: “80%, 85%로 떨어졌어요.”</p>
+<blockquote>
+<p>“왜 그럴까요? 1과 7은 어떻게 생겼어요?”</p>
+</blockquote>
+<p>학생: “둘 다 세로 직선이에요.”</p>
+<blockquote>
+<p>“정확해요. 1도 세로 직선, 7도 주로 세로 직선이에요. 작은 모델은 ‘세로 직선이면 1이다’를 배우거나 ‘세로 직선이면 7이다’를 배우거나, 둘 중 하나만 골라요. 둘을 동시에 구분하려면 더 복잡한 패턴을 잡아야 해요. 은닉 뉴런 8개로 늘려보세요.”</p>
+</blockquote>
+<p>(학생들) “95%!”</p>
+<blockquote>
+<p>“좋아요. 뉴런 수를 늘렸더니 어떻게 됐어요? 더 복잡한 패턴을 잡을 공간이 생긴 거예요.”</p>
+</blockquote>
+<aside aria-label="비유: 주방과 요리사" class="starlight-aside starlight-aside--note"><p class="starlight-aside__title" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" class="starlight-aside__icon"><path d="M12 11C11.7348 11 11.4804 11.1054 11.2929 11.2929C11.1054 11.4804 11 11.7348 11 12V16C11 16.2652 11.1054 16.5196 11.2929 16.7071C11.4804 16.8946 11.7348 17 12 17C12.2652 17 12.5196 16.8946 12.7071 16.7071C12.8946 16.5196 13 16.2652 13 16V12C13 11.7348 12.8946 11.4804 12.7071 11.2929C12.5196 11.1054 12.2652 11 12 11ZM12.38 7.08C12.1365 6.97998 11.8635 6.97998 11.62 7.08C11.4973 7.12759 11.3851 7.19896 11.29 7.29C11.2017 7.3872 11.1306 7.49882 11.08 7.62C11.024 7.73868 10.9966 7.86882 11 8C10.9992 8.13161 11.0245 8.26207 11.0742 8.38391C11.124 8.50574 11.1973 8.61656 11.29 8.71C11.3872 8.79833 11.4988 8.86936 11.62 8.92C11.7715 8.98224 11.936 9.00632 12.099 8.99011C12.2619 8.97391 12.4184 8.91792 12.5547 8.82707C12.691 8.73622 12.8029 8.61328 12.8805 8.46907C12.9582 8.32486 12.9992 8.16378 13 8C12.9963 7.73523 12.8927 7.48163 12.71 7.29C12.6149 7.19896 12.5028 7.12759 12.38 7.08ZM12 2C10.0222 2 8.08879 2.58649 6.4443 3.6853C4.79981 4.78412 3.51809 6.3459 2.76121 8.17317C2.00433 10.0004 1.8063 12.0111 2.19215 13.9509C2.578 15.8907 3.53041 17.6725 4.92894 19.0711C6.32746 20.4696 8.10929 21.422 10.0491 21.8079C11.9889 22.1937 13.9996 21.9957 15.8268 21.2388C17.6541 20.4819 19.2159 19.2002 20.3147 17.5557C21.4135 15.9112 22 13.9778 22 12C22 10.6868 21.7413 9.38642 21.2388 8.17317C20.7363 6.95991 19.9997 5.85752 19.0711 4.92893C18.1425 4.00035 17.0401 3.26375 15.8268 2.7612C14.6136 2.25866 13.3132 2 12 2ZM12 20C10.4178 20 8.87104 19.5308 7.55544 18.6518C6.23985 17.7727 5.21447 16.5233 4.60897 15.0615C4.00347 13.5997 3.84504 11.9911 4.15372 10.4393C4.4624 8.88743 5.22433 7.46197 6.34315 6.34315C7.46197 5.22433 8.88743 4.4624 10.4393 4.15372C11.9911 3.84504 13.5997 4.00346 15.0615 4.60896C16.5233 5.21447 17.7727 6.23984 18.6518 7.55544C19.5308 8.87103 20 10.4177 20 12C20 14.1217 19.1572 16.1566 17.6569 17.6569C16.1566 19.1571 14.1217 20 12 20Z"></path></svg>비유: 주방과 요리사</p><div class="starlight-aside__content"><p>은닉 뉴런을 주방 보조로 비유할 수 있습니다. “단순한 음식(0 vs 1)은 보조 4명으로도 충분해요. 하지만 비슷한 재료로 다른 요리(1 vs 7)를 만들려면 더 세심한 보조가 필요해요. 보조를 8명으로 늘리니 역할 분담이 가능해졌죠.”</p></div></aside>
+<div class="sl-heading-wrapper level-h4"><h4 id="단계-c--10종-분류">단계 C — 10종 분류</h4><a class="sl-anchor-link" href="#단계-c--10종-분류"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “단계 C — 10종 분류”</span></a></div>
+<blockquote>
+<p>“단계 C. 0부터 9, 열 가지 숫자 전부. 4개로 먼저 해보세요.”</p>
+</blockquote>
+<p>학생: “55%밖에 안 나와요.”</p>
+<blockquote>
+<p>“당연해요. 열 가지를 4개로? 뉴런마다 2.5개의 숫자 패턴을 담아야 하는데 그건 불가능해요. 8개로.”</p>
+</blockquote>
+<p>학생: “70%.”</p>
+<blockquote>
+<p>“16개로.”</p>
+</blockquote>
+<p>학생: “80%.”</p>
+<blockquote>
+<p>“32개로.”</p>
+</blockquote>
+<p>학생: “85-88%!”</p>
+<blockquote>
+<p>“자, 여기서 잠깐. 은닉 32개면 파라미터 몇 개인지 스크롤 내려서 확인해봐요.”</p>
+</blockquote>
+<p><strong>파라미터 수 임팩트 포인트</strong></p>
+<p>페이즈 화면 하단의 파라미터 계산기를 보여주며 진행합니다.</p>
+<blockquote>
+<p>“784(입력) × 32(은닉) + 32(편향) + 32(은닉) × 10(출력) + 10(편향) = 약 25,450개. 이게 우리 모델이에요. <strong>GPT-4는 1조 8천억 개예요.</strong> 짝이랑 계산해봐요. 몇 배 차이?”</p>
+</blockquote>
+<p>(학생들 계산, 1-2분) “약 7천만 배요.”</p>
+<blockquote>
+<p>“7천만 배. <strong>근데 원리는 같아요.</strong> 곱셈, 덧셈, 활성화 함수. 더 깊고, 더 넓고, 더 많은 데이터로 학습된 것뿐이에요. 여러분이 오늘 그 원리를 손으로 만진 거예요.”</p>
+</blockquote>
+<aside aria-label="학생의 통찰" class="starlight-aside starlight-aside--note"><p class="starlight-aside__title" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" class="starlight-aside__icon"><path d="M12 11C11.7348 11 11.4804 11.1054 11.2929 11.2929C11.1054 11.4804 11 11.7348 11 12V16C11 16.2652 11.1054 16.5196 11.2929 16.7071C11.4804 16.8946 11.7348 17 12 17C12.2652 17 12.5196 16.8946 12.7071 16.7071C12.8946 16.5196 13 16.2652 13 16V12C13 11.7348 12.8946 11.4804 12.7071 11.2929C12.5196 11.1054 12.2652 11 12 11ZM12.38 7.08C12.1365 6.97998 11.8635 6.97998 11.62 7.08C11.4973 7.12759 11.3851 7.19896 11.29 7.29C11.2017 7.3872 11.1306 7.49882 11.08 7.62C11.024 7.73868 10.9966 7.86882 11 8C10.9992 8.13161 11.0245 8.26207 11.0742 8.38391C11.124 8.50574 11.1973 8.61656 11.29 8.71C11.3872 8.79833 11.4988 8.86936 11.62 8.92C11.7715 8.98224 11.936 9.00632 12.099 8.99011C12.2619 8.97391 12.4184 8.91792 12.5547 8.82707C12.691 8.73622 12.8029 8.61328 12.8805 8.46907C12.9582 8.32486 12.9992 8.16378 13 8C12.9963 7.73523 12.8927 7.48163 12.71 7.29C12.6149 7.19896 12.5028 7.12759 12.38 7.08ZM12 2C10.0222 2 8.08879 2.58649 6.4443 3.6853C4.79981 4.78412 3.51809 6.3459 2.76121 8.17317C2.00433 10.0004 1.8063 12.0111 2.19215 13.9509C2.578 15.8907 3.53041 17.6725 4.92894 19.0711C6.32746 20.4696 8.10929 21.422 10.0491 21.8079C11.9889 22.1937 13.9996 21.9957 15.8268 21.2388C17.6541 20.4819 19.2159 19.2002 20.3147 17.5557C21.4135 15.9112 22 13.9778 22 12C22 10.6868 21.7413 9.38642 21.2388 8.17317C20.7363 6.95991 19.9997 5.85752 19.0711 4.92893C18.1425 4.00035 17.0401 3.26375 15.8268 2.7612C14.6136 2.25866 13.3132 2 12 2ZM12 20C10.4178 20 8.87104 19.5308 7.55544 18.6518C6.23985 17.7727 5.21447 16.5233 4.60897 15.0615C4.00347 13.5997 3.84504 11.9911 4.15372 10.4393C4.4624 8.88743 5.22433 7.46197 6.34315 6.34315C7.46197 5.22433 8.88743 4.4624 10.4393 4.15372C11.9911 3.84504 13.5997 4.00346 15.0615 4.60896C16.5233 5.21447 17.7727 6.23984 18.6518 7.55544C19.5308 8.87103 20 10.4177 20 12C20 14.1217 19.1572 16.1566 17.6569 17.6569C16.1566 19.1571 14.1217 20 12 20Z"></path></svg>학생의 통찰</p><div class="starlight-aside__content"><p>수연: “선생님, 그럼 ChatGPT도 우리가 만든 거랑 똑같은 원리예요?”</p><p>선생님: “맞아요. 규모가 다를 뿐 본질은 같아요. 여러분이 오늘 ChatGPT의 DNA를 직접 조작한 거예요.”</p></div></aside>
+<div class="sl-heading-wrapper level-h3"><h3 id="과적합-탐구-선택-여유-있을-때">과적합 탐구 (선택, 여유 있을 때)</h3><a class="sl-anchor-link" href="#과적합-탐구-선택-여유-있을-때"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “과적합 탐구 (선택, 여유 있을 때)”</span></a></div>
+<p>단계 C에서 뉴런 수를 64개, 128개까지 올려보도록 유도할 수 있습니다.</p>
+<blockquote>
+<p>“더 크게 만들면 항상 좋아질까요? 64개로 해보세요.”</p>
+</blockquote>
+<p>이때 학습 정확도는 올라가지만 시험 정확도가 오히려 내려가는 경우가 나타납니다.</p>
+<blockquote>
+<p>“학습 정확도는 99%인데 시험 정확도가 오히려 82%로 떨어졌죠? <strong>과적합(overfitting)</strong>이에요. 모델이 학습 데이터를 그냥 외워버린 거예요. 새 데이터에 대한 일반화 능력이 떨어진 거고요. 파라미터가 많을수록 좋은 게 아니라, 데이터 대비 적절한 크기가 중요해요.”</p>
+</blockquote>
+<hr>
+<div class="sl-heading-wrapper level-h2"><h2 id="p12--mnist-도전-3747분">P12 — MNIST 도전 (37–47분)</h2><a class="sl-anchor-link" href="#p12--mnist-도전-3747분"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “P12 — MNIST 도전 (37–47분)”</span></a></div>
+<div class="sl-heading-wrapper level-h3"><h3 id="전환-멘트-1">전환 멘트</h3><a class="sl-anchor-link" href="#전환-멘트-1"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “전환 멘트”</span></a></div>
+<blockquote>
+<p>“P11에서 신경망 크기와 문제 복잡도의 관계를 직접 조절했어요. 이제 페이즈 12. <strong>여러분이 직접 그린 숫자를 모델이 인식하는 거예요.</strong> 진짜 MNIST 60,000장을 우리 앱이 미니 버전으로 가져왔어요.”</p>
+</blockquote>
+<div class="sl-heading-wrapper level-h3"><h3 id="학습-설정">학습 설정</h3><a class="sl-anchor-link" href="#학습-설정"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “학습 설정”</span></a></div>
+<blockquote>
+<p>“은닉 뉴런 32개, 에폭 20으로 설정하고 ‘학습 시작’. 10-15초 걸려요.”</p>
+</blockquote>
+<p>학습이 진행되는 동안 간단히 배경을 설명합니다.</p>
+<blockquote>
+<p>“MNIST는 1990년대 미국 우편번호를 읽기 위해 수집된 데이터예요. 28×28 픽셀 흑백 이미지 70,000장. 지금도 머신러닝 입문 표준 데이터셋이에요. 여기서 28×28은 픽셀 몇 개예요?”</p>
+</blockquote>
+<p>(학생들) “784개요.”</p>
+<blockquote>
+<p>“784개 입력. 그래서 P11에서 입력이 784였던 거예요.”</p>
+</blockquote>
+<div class="sl-heading-wrapper level-h3"><h3 id="직접-숫자-그리기">직접 숫자 그리기</h3><a class="sl-anchor-link" href="#직접-숫자-그리기"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “직접 숫자 그리기”</span></a></div>
+<blockquote>
+<p>“학습 완료됐나요? 이제 캔버스에 숫자 그려보세요. 굵게, 가운데에, 크게 그려야 잘 인식해요. 0부터 9까지 한 번씩 해봐요.”</p>
+</blockquote>
+<aside aria-label="수업 장면" class="starlight-aside starlight-aside--note"><p class="starlight-aside__title" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" class="starlight-aside__icon"><path d="M12 11C11.7348 11 11.4804 11.1054 11.2929 11.2929C11.1054 11.4804 11 11.7348 11 12V16C11 16.2652 11.1054 16.5196 11.2929 16.7071C11.4804 16.8946 11.7348 17 12 17C12.2652 17 12.5196 16.8946 12.7071 16.7071C12.8946 16.5196 13 16.2652 13 16V12C13 11.7348 12.8946 11.4804 12.7071 11.2929C12.5196 11.1054 12.2652 11 12 11ZM12.38 7.08C12.1365 6.97998 11.8635 6.97998 11.62 7.08C11.4973 7.12759 11.3851 7.19896 11.29 7.29C11.2017 7.3872 11.1306 7.49882 11.08 7.62C11.024 7.73868 10.9966 7.86882 11 8C10.9992 8.13161 11.0245 8.26207 11.0742 8.38391C11.124 8.50574 11.1973 8.61656 11.29 8.71C11.3872 8.79833 11.4988 8.86936 11.62 8.92C11.7715 8.98224 11.936 9.00632 12.099 8.99011C12.2619 8.97391 12.4184 8.91792 12.5547 8.82707C12.691 8.73622 12.8029 8.61328 12.8805 8.46907C12.9582 8.32486 12.9992 8.16378 13 8C12.9963 7.73523 12.8927 7.48163 12.71 7.29C12.6149 7.19896 12.5028 7.12759 12.38 7.08ZM12 2C10.0222 2 8.08879 2.58649 6.4443 3.6853C4.79981 4.78412 3.51809 6.3459 2.76121 8.17317C2.00433 10.0004 1.8063 12.0111 2.19215 13.9509C2.578 15.8907 3.53041 17.6725 4.92894 19.0711C6.32746 20.4696 8.10929 21.422 10.0491 21.8079C11.9889 22.1937 13.9996 21.9957 15.8268 21.2388C17.6541 20.4819 19.2159 19.2002 20.3147 17.5557C21.4135 15.9112 22 13.9778 22 12C22 10.6868 21.7413 9.38642 21.2388 8.17317C20.7363 6.95991 19.9997 5.85752 19.0711 4.92893C18.1425 4.00035 17.0401 3.26375 15.8268 2.7612C14.6136 2.25866 13.3132 2 12 2ZM12 20C10.4178 20 8.87104 19.5308 7.55544 18.6518C6.23985 17.7727 5.21447 16.5233 4.60897 15.0615C4.00347 13.5997 3.84504 11.9911 4.15372 10.4393C4.4624 8.88743 5.22433 7.46197 6.34315 6.34315C7.46197 5.22433 8.88743 4.4624 10.4393 4.15372C11.9911 3.84504 13.5997 4.00346 15.0615 4.60896C16.5233 5.21447 17.7727 6.23984 18.6518 7.55544C19.5308 8.87103 20 10.4177 20 12C20 14.1217 19.1572 16.1566 17.6569 17.6569C16.1566 19.1571 14.1217 20 12 20Z"></path></svg>수업 장면</p><div class="starlight-aside__content"><p>영수: “와, 진짜 7 그렸더니 7이라고 했어요!”</p><p>민지: “저는 4 그렸는데 9라고 하는데요?”</p><p>선생님: “그럴 수 있어요. 우리 모델이 학습한 데이터는 300장 정도예요. 진짜 MNIST는 60,000장으로 학습해요. 200배 차이가 나죠. 그리고 하나 더 — 여러분이 마우스로 그린 숫자와 MNIST의 숫자 스타일이 다를 수 있어요.”</p></div></aside>
+<p>여기서 중요한 개념을 짚습니다.</p>
+<blockquote>
+<p>“민지가 방금 발견한 게 중요한 거예요. <strong>분포 이동(distribution shift)</strong>이에요. 학습 데이터와 실제 입력 데이터의 특성이 다른 거예요. MNIST는 가운데 정렬된 깔끔한 필기체예요. 여러분이 마우스로 그리면 두께도 다르고 위치도 달라요. 실제 ML 엔지니어들이 모델을 배포할 때 항상 고민하는 문제가 바로 이거예요.”</p>
+</blockquote>
+<div class="sl-heading-wrapper level-h3"><h3 id="규모-비교--마무리-임팩트">규모 비교 — 마무리 임팩트</h3><a class="sl-anchor-link" href="#규모-비교--마무리-임팩트"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “규모 비교 — 마무리 임팩트”</span></a></div>
+<blockquote>
+<p>“스크롤 내려보세요. 우리 모델 파라미터 수: 약 25,000개. 이 화면 하단에 비교 차트가 있어요.”</p>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>모델</th><th>파라미터 수</th><th>비유</th></tr></thead><tbody><tr><td>우리 P12 모델</td><td>~25,000개</td><td>작은 노트북 한 권</td></tr><tr><td>GPT-2 (2019)</td><td>1억 7천만 개</td><td>25킬로그램 교과서 더미</td></tr><tr><td>GPT-4 (2023)</td><td>~1.8조 개</td><td>우리 모델 7천만 개 합친 크기</td></tr><tr><td>인간 뇌 시냅스</td><td>~100조 개</td><td>GPT-4의 약 55배</td></tr></tbody></table>
+<blockquote>
+<p>“숫자가 커서 실감이 안 되죠. <strong>하지만 원리는 똑같아요.</strong> 여러분이 오늘 ChatGPT, 뇌, 그리고 우리 모델의 공통 원리를 손으로 만든 거예요. 규모가 다를 뿐이에요.”</p>
+</blockquote>
+<hr>
+<div class="sl-heading-wrapper level-h2"><h2 id="-예상-qa">❓ 예상 Q&#x26;A</h2><a class="sl-anchor-link" href="#-예상-qa"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “❓ 예상 Q&#x26;A”</span></a></div>
+<p><strong>Q1. 단일 뉴런이 그림을 어떻게 분류해요? 너무 단순한 거 아닌가요?</strong></p>
+<blockquote>
+<p>8×8 = 64픽셀 입력에 가중치 64개, 편향 1개. 총 65개 파라미터로 두 모양을 구분하는 거예요. 단순하지만 선형으로 분리 가능한 문제라면 충분해요. 하지만 분류해야 할 종류가 늘어나거나, 패턴이 비슷해지면 한계에 부딪혀요. 그게 P11에서 은닉층을 추가한 이유예요.</p>
+</blockquote>
+<p><strong>Q2. 프리셋 데이터랑 직접 그린 것을 섞으면 뭐가 좋아요?</strong></p>
+<blockquote>
+<p>다양성이 늘어요. 프리셋은 누군가 한 스타일로 그린 거고, 여러분 그림은 또 다른 스타일이에요. 학습 데이터가 다양할수록 새 데이터에도 잘 맞히는 강건한(robust) 모델이 돼요. 반대로 다양성이 없으면 특정 그림체에만 맞히게 되죠.</p>
+</blockquote>
+<p><strong>Q3. 삭제 토큰을 잃어버리면 어떻게 해요?</strong></p>
+<blockquote>
+<p>공유 후 발급되는 비밀 코드예요. 나중에 공개 데이터에서 내 그림을 지우고 싶을 때 필요해요. 분실 시 복구가 어려우므로 캡처해두거나 메모해두세요. 이런 ‘데이터 삭제권’은 GDPR 같은 개인정보 보호 규정의 핵심이기도 해요.</p>
+</blockquote>
+<p><strong>Q4. 은닉 뉴런을 너무 많이 두면 왜 시험 정확도가 오히려 떨어져요?</strong></p>
+<blockquote>
+<p>과적합(overfitting)이에요. 모델이 학습 데이터를 ‘이해’하는 대신 ‘외워버린’ 거예요. 새 데이터가 들어오면 외운 패턴과 다르니까 못 맞혀요. 데이터 양 대비 모델 크기가 적절해야 해요. 데이터 300장에 뉴런 128개는 과하고, 뉴런 32개는 적절한 거예요.</p>
+</blockquote>
+<p><strong>Q5. 마우스로 그린 숫자가 인식이 잘 안 되는데 어떻게 하면 더 잘 돼요?</strong></p>
+<blockquote>
+<p>세 가지 방법이 있어요. ① 더 많은 데이터로 학습하기 (60,000장 전체). ② 더 큰 모델 쓰기 (은닉 뉴런 더 늘리기). ③ 더 좋은 구조 쓰기 (CNN, 합성곱 신경망). 세 가지 다 하면 정확도 99%도 가능해요. 그게 실제 MNIST 벤치마크예요.</p>
+</blockquote>
+<p><strong>Q6. GPT-4도 0-9 숫자 분류를 잘 해요?</strong></p>
+<blockquote>
+<p>당연하죠. 그것보다 훨씬 어려운 일도 해요. 글을 쓰고, 그림을 만들고, 코드를 짜요. 같은 원리(가중치 곱하고, 더하고, 활성화)가 1.8조 파라미터 규모로 작동하는 거예요. 종류가 다른 게 아니라 규모가 다른 거예요.</p>
+</blockquote>
+<p><strong>Q7. CC-BY 4.0 말고 다른 라이선스도 있어요?</strong></p>
+<blockquote>
+<p>네. 크리에이티브 커먼즈에는 CC0(공공 도메인), CC-BY, CC-BY-SA(공유 조건 동일), CC-BY-NC(비상업적 한정) 등 여러 종류가 있어요. 데이터셋, 음악, 사진 등 다양한 콘텐츠에 쓰여요. 소프트웨어는 MIT, Apache, GPL 같은 라이선스가 따로 있고요. 무엇을 만들든, 공개할 때 라이선스를 명시하는 습관이 중요해요.</p>
+</blockquote>
+<hr>
+<div class="sl-heading-wrapper level-h2"><h2 id="-평가-체크리스트">✅ 평가 체크리스트</h2><a class="sl-anchor-link" href="#-평가-체크리스트"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “✅ 평가 체크리스트”</span></a></div>
+<p>학생이 직접 확인하는 형태로 제시합니다.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>체크</th><th>항목</th><th>통과 기준</th></tr></thead><tbody><tr><td>- [ ]</td><td>P10에서 그림 데이터 24장 이상 모았다</td><td>프리셋 + 직접 그린 것 포함</td></tr><tr><td>- [ ]</td><td>P10 학습 정확도 90% 이상 달성</td><td>화면 자동 표시</td></tr><tr><td>- [ ]</td><td>P10 갤러리 공유 시도 (선택)</td><td>공유 여부와 관계없이 시도해봄</td></tr><tr><td>- [ ]</td><td>P11 단계 A, B, C 비교표 3행을 채웠다</td><td>각 단계 학습 완료</td></tr><tr><td>- [ ]</td><td>P11에서 “뉴런 수가 클수록 항상 좋은가?”를 실험으로 확인했다</td><td>과적합 관찰</td></tr><tr><td>- [ ]</td><td>P12 시험 정확도 70% 이상</td><td>화면 자동 표시</td></tr><tr><td>- [ ]</td><td>P12에서 직접 그린 숫자 1개 이상 정확 인식</td><td>본인 확인</td></tr><tr><td>- [ ]</td><td>파라미터 수와 GPT-4 비교를 계산으로 확인했다</td><td>계산 결과 기록</td></tr></tbody></table>
+<hr>
+<div class="sl-heading-wrapper level-h2"><h2 id="️-오개념-주의-포인트">⚠️ 오개념 주의 포인트</h2><a class="sl-anchor-link" href="#️-오개념-주의-포인트"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “⚠️ 오개념 주의 포인트”</span></a></div>
+<p><strong>오개념 1: “내 그림 = 모델”</strong></p>
+<p>학생들이 “내 그림으로 학습했으니까 이게 내 모델이다”라고 혼동할 수 있습니다. 모델은 학습된 <strong>가중치</strong>이고, 그림(데이터)은 모델을 만드는 <strong>재료</strong>입니다. 빵과 밀가루의 관계입니다. 밀가루(데이터)가 빵(모델)이 되는 과정이 학습이에요.</p>
+<p><strong>오개념 2: “파라미터 수가 많을수록 좋다”</strong></p>
+<p>P11 단계 C에서 뉴런을 64개 이상으로 늘리면 과적합이 나타납니다. 이 경험을 통해 “많을수록 좋다는 단순한 등식은 틀렸다”는 것을 직접 확인하게 합니다. 데이터 양 대비 모델 크기의 균형이 핵심입니다.</p>
+<p><strong>오개념 3: “GPT-4는 우리 모델과 다른 종류”</strong></p>
+<p>학생들은 ChatGPT가 “완전히 다른 뭔가”라고 생각하는 경향이 있습니다. 같은 원리(가중치 곱셈 + 활성화)이되, 레이어 수가 수백 개이고, 뉴런이 수천 개이며, 데이터가 수천억 개입니다. 종류의 차이가 아니라 규모와 구조의 차이입니다.</p>
+<p><strong>오개념 4: “학습은 데이터를 외우는 것”</strong></p>
+<p>과적합 실험(뉴런 수 과다)이 바로 이 오개념을 논박합니다. 외우면 학습 정확도는 높아지지만 시험 정확도는 떨어져요. 진짜 학습은 일반화(generalization) — 본 적 없는 데이터에도 맞히는 능력입니다.</p>
+<p><strong>오개념 5: “데이터 공유는 익명이면 괜찮다”</strong></p>
+<p>CC-BY 4.0 동의 과정에서 닉네임은 선택이지만, 라이선스 동의 자체는 필수입니다. “익명이니까 아무 데이터나 공유해도 된다”는 생각을 바로잡아 주세요. 공유되는 데이터가 누군가에게 해를 끼칠 수 있는지(예: 개인정보 포함 여부)는 항상 확인해야 합니다.</p>
+<hr>
+<div class="sl-heading-wrapper level-h2"><h2 id="-확장-활동-빠른-학생용">🚀 확장 활동 (빠른 학생용)</h2><a class="sl-anchor-link" href="#-확장-활동-빠른-학생용"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “🚀 확장 활동 (빠른 학생용)”</span></a></div>
+<p><strong>탐구 1: 카테고리 비교</strong></p>
+<p>P10에서 세 쌍(네모/동그라미, 화살표/별, 하트/번개) 모두 시도해보고, 어느 쌍이 학습 정확도가 가장 높은지 비교합니다. 가중치 시각화를 보고 “신경망이 어디를 보는지”를 쌍별로 비교해보는 것도 좋습니다.</p>
+<p><strong>탐구 2: 은닉 뉴런 수 vs. 정확도 곡선</strong></p>
+<p>P11 단계 C에서 은닉 뉴런을 4, 8, 16, 32, 64, 128로 순서대로 실험하며 시험 정확도를 기록합니다. 가로축에 뉴런 수, 세로축에 시험 정확도를 그리면 “최적 크기” 지점이 눈에 보입니다. 과적합이 시작되는 지점도 찾아보세요.</p>
+<p><strong>탐구 3: 내 글씨의 한계 탐색</strong></p>
+<p>P12에서 일부러 흐릿하게, 삐뚤하게, 아주 작게 숫자를 그려보며 “어떤 변형까지 모델이 견디는지” 한계를 탐색합니다. 이것이 ML 엔지니어링에서 말하는 <strong>로버스트니스(robustness) 테스트</strong>와 같은 발상입니다.</p>
+<p><strong>탐구 4: 분포 이동 실험</strong></p>
+<p>MNIST를 가운데에 그릴 때와 한쪽 구석에 그릴 때, 인식률이 어떻게 달라지는지 기록합니다. 이미지 정규화(normalization)의 필요성을 직접 체감하는 활동입니다.</p>
+<hr>
+<div class="sl-heading-wrapper level-h2"><h2 id="-보충-활동-어려워하는-학생용">🤝 보충 활동 (어려워하는 학생용)</h2><a class="sl-anchor-link" href="#-보충-활동-어려워하는-학생용"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “🤝 보충 활동 (어려워하는 학생용)”</span></a></div>
+<p><strong>보충 1: P10 단순화</strong></p>
+<p>직접 그림을 추가하지 말고 프리셋 24장만 사용합니다. 네모/동그라미처럼 차이가 명확한 쌍을 선택하면 90% 이상의 정확도가 나옵니다. “학습이 잘 되는 경험”을 먼저 성공시키는 것이 목표입니다.</p>
+<p><strong>보충 2: P11 단계 A 집중</strong></p>
+<p>단계 A(0과 1, 2종)만 완전히 이해하고 비교표 1행을 채웁니다. 단계 B, C는 짝과 함께 진행하되, 짝의 화면을 보며 “왜 뉴런을 늘렸더니 정확도가 올랐어?”를 말로 설명해보는 것으로 대신할 수 있습니다.</p>
+<p><strong>보충 3: P12 쉬운 숫자부터</strong></p>
+<p>0과 1처럼 모양이 가장 다른 숫자부터 그리기 시작합니다. 성공을 경험한 뒤 4, 9처럼 헷갈리는 숫자로 점진적으로 도전합니다. “왜 4를 9로 착각할까요?”를 짝과 이야기해보는 것도 이해를 돕습니다.</p>
+<p><strong>보충 4: 파라미터 계산 안내</strong></p>
+<p>규모 비교 계산이 어려운 학생을 위해 화면의 비교 차트를 그대로 읽어주고, 숫자를 함께 읽으며 “이 줄에 숫자가 몇 자리야?”로 접근합니다. 자릿수 차이만으로도 규모 감각을 전달할 수 있습니다.</p>
+<hr>
+<div class="sl-heading-wrapper level-h2"><h2 id="정리--3차시를-마치며">정리 — 3차시를 마치며</h2><a class="sl-anchor-link" href="#정리--3차시를-마치며"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">섹션 제목: “정리 — 3차시를 마치며”</span></a></div>
+<p>마지막 3분, 교사가 이렇게 마무리합니다.</p>
+<blockquote>
+<p>“오늘 한 일을 정리해볼게요. 첫째, 여러분이 직접 그린 그림이 CC-BY 4.0 오픈 데이터셋이 됐어요. 둘째, 신경망의 크기와 문제 복잡도 사이에 ‘적당한 균형’이 있다는 걸 파라미터 수로 봤어요. 셋째, 자신이 그린 숫자를 직접 인식시켜봤어요.”</p>
+</blockquote>
+<blockquote>
+<p>“다음 시간이 4차시, 마지막이에요. 그런데 좀 충격적인 걸 보여드릴 거예요. <strong>지금까지 ‘분류’만 했죠? 신경망은 사실 그림도 만들 수 있어요.</strong> Stable Diffusion, DALL·E. 그 원리를 같은 웹앱에서 체험해볼 거예요.”</p>
+</blockquote>
+<aside aria-label="4차시 예고 효과" class="starlight-aside starlight-aside--tip"><p class="starlight-aside__title" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" class="starlight-aside__icon"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.43909 8.85483L1.44039 8.85354L4.96668 5.33815C5.30653 4.99386 5.7685 4.79662 6.2524 4.78972L6.26553 4.78963L12.9014 4.78962L13.8479 3.84308C16.9187 0.772319 20.0546 0.770617 21.4678 0.975145C21.8617 1.02914 22.2271 1.21053 22.5083 1.4917C22.7894 1.77284 22.9708 2.13821 23.0248 2.53199C23.2294 3.94517 23.2278 7.08119 20.1569 10.1521L19.2107 11.0983V17.7338L19.2106 17.7469C19.2037 18.2308 19.0067 18.6933 18.6624 19.0331L15.1456 22.5608C14.9095 22.7966 14.6137 22.964 14.29 23.0449C13.9663 23.1259 13.6267 23.1174 13.3074 23.0204C12.9881 22.9235 12.7011 22.7417 12.4771 22.4944C12.2533 22.2473 12.1006 21.9441 12.0355 21.6171L11.1783 17.3417L6.65869 12.822L4.34847 12.3589L2.38351 11.965C2.05664 11.8998 1.75272 11.747 1.50564 11.5232C1.25835 11.2992 1.07653 11.0122 0.979561 10.6929C0.882595 10.3736 0.874125 10.034 0.955057 9.7103C1.03599 9.38659 1.20328 9.09092 1.43909 8.85483ZM6.8186 10.8724L2.94619 10.096L6.32006 6.73268H10.9583L6.8186 10.8724ZM15.2219 5.21703C17.681 2.75787 20.0783 2.75376 21.1124 2.8876C21.2462 3.92172 21.2421 6.31895 18.783 8.77812L12.0728 15.4883L8.51172 11.9272L15.2219 5.21703ZM13.9042 21.0538L13.1279 17.1811L17.2676 13.0414V17.68L13.9042 21.0538Z"></path><path d="M9.31827 18.3446C9.45046 17.8529 9.17864 17.3369 8.68945 17.1724C8.56178 17.1294 8.43145 17.1145 8.30512 17.1243C8.10513 17.1398 7.91519 17.2172 7.76181 17.3434C7.62613 17.455 7.51905 17.6048 7.45893 17.7835C6.97634 19.2186 5.77062 19.9878 4.52406 20.4029C4.08525 20.549 3.6605 20.644 3.29471 20.7053C3.35607 20.3395 3.45098 19.9148 3.59711 19.476C4.01221 18.2294 4.78141 17.0237 6.21648 16.5411C6.39528 16.481 6.54504 16.3739 6.65665 16.2382C6.85126 16.0016 6.92988 15.678 6.84417 15.3647C6.83922 15.3466 6.83373 15.3286 6.82767 15.3106C6.74106 15.053 6.55701 14.8557 6.33037 14.7459C6.10949 14.6389 5.84816 14.615 5.59715 14.6994C5.47743 14.7397 5.36103 14.7831 5.24786 14.8294C3.22626 15.6569 2.2347 17.4173 1.75357 18.8621C1.49662 19.6337 1.36993 20.3554 1.30679 20.8818C1.27505 21.1464 1.25893 21.3654 1.25072 21.5213C1.24662 21.5993 1.24448 21.6618 1.24337 21.7066L1.243 21.7226L1.24235 21.7605L1.2422 21.7771L1.24217 21.7827L1.24217 21.7856C1.24217 22.3221 1.67703 22.7579 2.2137 22.7579L2.2155 22.7579L2.22337 22.7578L2.23956 22.7577C2.25293 22.7575 2.27096 22.7572 2.29338 22.7567C2.33821 22.7555 2.40073 22.7534 2.47876 22.7493C2.63466 22.7411 2.85361 22.725 3.11822 22.6932C3.64462 22.6301 4.36636 22.5034 5.13797 22.2464C6.58274 21.7653 8.3431 20.7738 9.17063 18.7522C9.21696 18.639 9.26037 18.5226 9.30064 18.4029C9.30716 18.3835 9.31304 18.364 9.31827 18.3446Z"></path></svg>4차시 예고 효과</p><div class="starlight-aside__content"><p>“분류 → 생성”의 전환은 학생들에게 큰 인지적 전환입니다. 미리 호기심을 심어두면 4차시 참여도가 확연히 달라집니다. 원하는 경우, 집에서 Midjourney나 DALL·E로 이미지를 한 장 만들어오게 하면 동기 부여가 됩니다.</p></div></aside>
+<hr>
+<blockquote>
+<p>🗒️ <strong>교사 메모</strong>: 3차시는 “직접 만든다”는 경험이 핵심입니다. 기술 설명보다 학생들이 그리고, 제출하고, 인식하는 물리적 행동에 시간을 더 주세요. 파라미터 계산은 숫자를 외우는 게 아니라 “규모가 다를 뿐 원리가 같다”는 감각을 심는 것이 목표입니다.</p>
+</blockquote> </div> <footer class="sl-flex astro-3yyafb3n"> <div class="meta sl-flex astro-3yyafb3n">   </div> <div class="pagination-links print:hidden astro-u2l5gyhi" dir="ltr"> <a href="/neural-explorer-guide-sonnet46-starlight/chapter05/" rel="prev" class="astro-u2l5gyhi"> <svg aria-hidden="true" class="astro-u2l5gyhi astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;"><path d="M17 11H9.41l3.3-3.29a1.004 1.004 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33 1 1 0 0 0 0 .76 1 1 0 0 0 .21.33l5 5a1.002 1.002 0 0 0 1.639-.325 1 1 0 0 0-.219-1.095L9.41 13H17a1 1 0 0 0 0-2Z"/></svg> <span class="astro-u2l5gyhi"> 이전 페이지 <br class="astro-u2l5gyhi"> <span class="link-title astro-u2l5gyhi">2차시 — 분류, 데이터, 평가</span> </span> </a> <a href="/neural-explorer-guide-sonnet46-starlight/chapter07/" rel="next" class="astro-u2l5gyhi"> <svg aria-hidden="true" class="astro-u2l5gyhi astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;"><path d="M17.92 11.62a1.001 1.001 0 0 0-.21-.33l-5-5a1.003 1.003 0 1 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1.002 1.002 0 0 0 .325 1.639 1 1 0 0 0 1.095-.219l5-5a1 1 0 0 0 .21-.33 1 1 0 0 0 0-.76Z"/></svg> <span class="astro-u2l5gyhi"> 다음 페이지 <br class="astro-u2l5gyhi"> <span class="link-title astro-u2l5gyhi">4차시 — 생성 모델, 마무리</span> </span> </a> </div>   </footer>  </div> </div>   </main> </div> </div>  </div> </div>  </body></html>
